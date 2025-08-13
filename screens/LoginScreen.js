@@ -4,8 +4,8 @@ import { WebView } from 'react-native-webview';
 import * as Linking from 'expo-linking';
 
 // La URL de autenticación que quieres cargar
-const loginUrl = 'http://64.23.212.80?redirect_uri=hotelesapp://callback';
-const callbackUrl = 'hotelesapp://callback';
+const loginUrl = 'https://login.victorobproyecto.site?redirect_uri=hotelesapp://LoginScreen';
+const callbackUrl = 'hotelesapp://LoginScreen';
 
 export default function LoginScreen({ navigation }) {
   
