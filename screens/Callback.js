@@ -2,17 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import * as Linking from 'expo-linking';
 
-function CallbackScreen() {
+// Acepta { navigation } como prop
+function CallbackScreen({ navigation }) { 
   const [token, setToken] = useState(null);
 
   useEffect(() => {
     const handleDeepLink = ({ url }) => {
       const { queryParams } = Linking.parse(url);
       if (queryParams?.token) {
-        setToken(queryParams.token);
-        console.log("Token recibido:", queryParams.token);
-        // Aquí podrías guardar el token en AsyncStorage si quieres
-        // AsyncStorage.setItem('auth_token', queryParams.token);
+        const receivedToken = queryParams.token;
+        setToken(receivedToken);
+        console.log("Token recibido:", receivedToken);
+        
+        // ---->> NAVEGACIÓN A MAINAPP <<----
+        // Una vez que el token es recibido y establecido, navega a MainApp.
+        // Usamos replace para que el usuario no pueda volver a la pantalla de Callback.
+        navigation.replace('MainApp');
       }
     };
 
@@ -28,7 +33,7 @@ function CallbackScreen() {
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [navigation]); // Agrega navigation a las dependencias del useEffect
 
   return (
     <View style={styles.container}>
@@ -40,7 +45,7 @@ function CallbackScreen() {
             <Text style={styles.tokenCode}>{token}</Text>
           </>
         ) : (
-          <Text>Esperando token...</Text>
+          <Text>Cargando...</Text> // Cambiado para una mejor UX
         )}
       </View>
     </View>
