@@ -1,16 +1,17 @@
 import React from "react";
-import { useEffect } from "react";
-import { View, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { useState, useEffect } from "react";
+import { View, Image, ActivityIndicator, TouchableOpacity, Text, StyleSheet } from "react-native";
 
 const icon = require("../assets/logo.jpg")
 
 
 export default function SplashScreen({navigation}){
-
+  const [isLoading, setIsLoading] = useState(true);
   useEffect(() =>{
       const timer = setTimeout(()=>{
-        navigation.replace("Login")
-      },4000)
+        setIsLoading(false); 
+      }, 4000);
+
 
       return () => clearTimeout(timer)
 
@@ -20,7 +21,16 @@ export default function SplashScreen({navigation}){
     return(
         <View style={styles.container}>
             <Image source={icon} style={styles.Image}/>
-            <ActivityIndicator size="large" color="#05deffff" style={styles.spinner}/>
+            {isLoading ? (
+              <ActivityIndicator size="large" color="#05deffff" style={styles.spinner} />
+            ) : (
+              <TouchableOpacity
+                style={styles.button}
+                onPress={() => navigation.replace("Login")} // 4. Navegación al presionar
+              >
+                <Text style={styles.buttonText}>Login</Text>
+              </TouchableOpacity>
+      )}
         </View>
     )
 }
@@ -40,5 +50,18 @@ const styles = StyleSheet.create({
   },
   spinner: {
     marginTop: 20
+  },
+  button: {
+    marginTop: 20,
+    backgroundColor: '#007bff', // Color azul
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    borderRadius: 8,
+    elevation: 3,
+  },
+  buttonText: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: 'bold',
   }
 });
