@@ -3,27 +3,28 @@ import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Linking from 'expo-linking';
 
-// La URL de autenticación que quieres cargar
-const loginUrl = 'https://login.victorobproyecto.site?redirect_uri=hotelesapp://LoginScreen';
-const callbackUrl = 'hotelesapp://LoginScreen';
+// 1. Crear la URL de callback dinámicamente
+// Esto genera una URL como: exp://192.168.x.x:19000/--/LoginScreen
+const callbackUrl = Linking.createURL('LoginScreen');
+
+// 2. Construir la URL de login usando el callback dinámico
+const loginUrl = `https://login.victorobproyecto.site?redirect_uri=${encodeURIComponent(callbackUrl)}`;
+
 
 export default function LoginScreen({ navigation }) {
-  
-  // Esta función se ejecuta cada vez que la URL en el WebView cambia.
+
   const handleNavigationStateChange = (navState) => {
     const { url } = navState;
 
-    // Verificamos si la nueva URL es nuestra URL de callback
+    // Comprobamos si la URL actual comienza con nuestra URL de callback
     if (url && url.startsWith(callbackUrl)) {
-      // Parseamos la URL para obtener los parámetros
-      const { queryParams } = Linking.parse(url);
+        const token = url.split('token=')[1];
 
-      if (queryParams?.token) {
-        console.log("Token recibido:", queryParams.token);
-        
-        // Navegamos al usuario a la pantalla principal y limpiamos el historial
-        navigation.replace('MainApp');
-      }
+        if (token) {
+            console.log("Token recibido:", token);
+            // Aquí deberías guardar el token de forma segura
+            navigation.replace('MainApp');
+        }
     }
   };
 
@@ -45,6 +46,6 @@ const styles = StyleSheet.create({
   },
   webview: {
     flex: 1,
-    marginTop: 30, // Ajusta según sea necesario para evitar el notch/barra de estado
+    marginTop: 30,
   },
 });
